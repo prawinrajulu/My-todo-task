@@ -133,6 +133,44 @@ export function CreateTaskModal() {
             />
           </div>
 
+          {/* Quick Date Presets */}
+          <div>
+            <label className="text-[11px] text-zinc-400 font-medium mb-1 flex items-center gap-1">
+              <Calendar className="w-3 h-3 text-zinc-500" /> Quick Date Presets
+            </label>
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={() => setDueDate(new Date().toISOString().split('T')[0])}
+                className="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 hover:border-indigo-500/50 text-[11px] text-zinc-300 transition-colors"
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const d = new Date();
+                  d.setDate(d.getDate() + 1);
+                  setDueDate(d.toISOString().split('T')[0]);
+                }}
+                className="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 hover:border-indigo-500/50 text-[11px] text-zinc-300 transition-colors"
+              >
+                Tomorrow
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const d = new Date();
+                  d.setDate(d.getDate() + 7);
+                  setDueDate(d.toISOString().split('T')[0]);
+                }}
+                className="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 hover:border-indigo-500/50 text-[11px] text-zinc-300 transition-colors"
+              >
+                Next Week
+              </button>
+            </div>
+          </div>
+
           {/* Grid of Optional Metadata */}
           <div className="grid grid-cols-2 gap-3">
             {/* Project */}

@@ -23,9 +23,17 @@ interface TaskRowProps {
 }
 
 export function TaskRow({ task, onEdit }: TaskRowProps) {
-  const { completeTask, startFocus, pauseFocus, deleteTask, updateTask, activeFocusTask } = useWorkOS();
+  const { completeTask, startFocus, pauseFocus, deleteTask, updateTask, activeFocusTask, setEditingTask } = useWorkOS();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+
+  const handleEditClick = () => {
+    if (onEdit) {
+      onEdit(task);
+    } else {
+      setEditingTask(task);
+    }
+  };
 
   const priorityBadge = getPriorityBadge(task.priority);
   const isCompleted = task.status === 'completed';
@@ -70,7 +78,7 @@ export function TaskRow({ task, onEdit }: TaskRowProps) {
           <div className="flex flex-col min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <span
-                onClick={() => onEdit?.(task)}
+                onClick={handleEditClick}
                 className={cn(
                   'text-sm font-medium cursor-pointer transition-colors hover:text-indigo-300',
                   isCompleted ? 'line-through text-zinc-500' : 'text-zinc-200'
@@ -167,7 +175,7 @@ export function TaskRow({ task, onEdit }: TaskRowProps) {
           )}
 
           <button
-            onClick={() => onEdit?.(task)}
+            onClick={handleEditClick}
             className="h-7 w-7 rounded-md hover:bg-zinc-800 text-zinc-500 hover:text-zinc-300 flex items-center justify-center transition-colors"
             title="Edit task"
           >

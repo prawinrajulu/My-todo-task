@@ -20,8 +20,10 @@ interface WorkOSContextType {
   isFocusing: boolean;
   isCreateModalOpen: boolean;
   isSearchModalOpen: boolean;
+  editingTask: Task | null;
   setCreateModalOpen: (open: boolean) => void;
   setSearchModalOpen: (open: boolean) => void;
+  setEditingTask: (task: Task | null) => void;
   refreshData: () => Promise<void>;
   createTask: (taskData: any) => Promise<Task>;
   updateTask: (id: string, updates: any) => Promise<Task>;
@@ -46,6 +48,7 @@ export function WorkOSProvider({ children }: { children: React.ReactNode }) {
   const [isFocusing, setIsFocusing] = useState<boolean>(false);
   const [isCreateModalOpen, setCreateModalOpen] = useState<boolean>(false);
   const [isSearchModalOpen, setSearchModalOpen] = useState<boolean>(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [isLoadingSession, setIsLoadingSession] = useState<boolean>(true);
 
   const router = useRouter();
@@ -363,8 +366,10 @@ export function WorkOSProvider({ children }: { children: React.ReactNode }) {
         isFocusing,
         isCreateModalOpen,
         isSearchModalOpen,
+        editingTask,
         setCreateModalOpen,
         setSearchModalOpen,
+        setEditingTask,
         refreshData,
         createTask,
         updateTask,

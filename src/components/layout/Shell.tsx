@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Sidebar } from './Sidebar';
 import { FocusBar } from '../focus/FocusBar';
 import { CreateTaskModal } from '../task/CreateTaskModal';
+import { EditTaskModal } from '../task/EditTaskModal';
 import { SearchModal } from '../common/SearchModal';
 import { WorkOSProvider, useWorkOS } from '@/context/WorkOSContext';
 
@@ -34,6 +35,7 @@ function ShellContent({ children }: { children: React.ReactNode }) {
 
       {/* Global Modals */}
       <CreateTaskModal />
+      <EditTaskModal />
       <SearchModal />
     </div>
   );
