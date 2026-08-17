@@ -1,0 +1,204 @@
+// Prisma Schema for Personal Work OS
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(uuid())
+  name          String
+  email         String         @unique
+  passwordHash  String
+  avatarUrl     String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  projects      Project[]
+  tasks         Task[]
+  labels        Label[]
+  timeEntries   TimeEntry[]
+  notifications Notification[]
+  activityLogs  ActivityLog[]
+  settings      Settings?
+
+  @@index([email])
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  icon        String   @default("folder")
+  description String?
+  color       String   @default("#6366f1")
+  status      String   @default("active") // active, archived, completed
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tasks        Task[]
+  activityLogs ActivityLog[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Task {
+  id               String    @id @default(uuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId        String?
+  project          Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  parentTaskId     String?
+  parentTask       Task?     @relation("TaskSubtasks", fields: [parentTaskId], references: [id], onDelete: Cascade)
+  subtasksList     Task[]    @relation("TaskSubtasks")
+
+  title            String
+  description      String?
+  status           String    @default("todo") // inbox, todo, in_progress, completed, cancelled
+  priority         String    @default("none") // none, low, medium, high, urgent
+  dueDate          String?   // YYYY-MM-DD
+  dueTime          String?   // HH:mm
+  startDate        String?   // YYYY-MM-DD
+  estimatedMinutes Int?      @default(0)
+  actualMinutes    Int?      @default(0)
+  recurrenceRule   String?   // daily, weekly, monthly, custom
+  sortOrder        Int       @default(0)
+  
+  notes            String?
+  attachments      String?   // JSON array string
+
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  completedAt      DateTime?
+
+  subtasks         Subtask[]
+  labels           TaskLabel[]
+  dependencies     TaskDependency[] @relation("TaskBlockedBy")
+  blocking         TaskDependency[] @relation("TaskBlocking")
+  timeEntries      TimeEntry[]
+  recurringConfig  RecurringTask?
+  activityLogs     ActivityLog[]
+
+  @@index([userId])
+  @@index([projectId])
+  @@index([status])
+  @@index([dueDate])
+  @@index([priority])
+  @@index([createdAt])
+}
+
+model Subtask {
+  id        String   @id @default(uuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  title     String
+  completed Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([taskId])
+}
+
+model Label {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  color     String   @default("#6366f1")
+  createdAt DateTime @default(now())
+
+  tasks     TaskLabel[]
+
+  @@index([userId])
+  @@index([name])
+}
+
+model TaskLabel {
+  taskId  String
+  labelId String
+  task    Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  label   Label  @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, labelId])
+}
+
+model TaskDependency {
+  taskId          String
+  dependsOnTaskId String
+  task            Task   @relation("TaskBlockedBy", fields: [taskId], references: [id], onDelete: Cascade)
+  dependsOnTask   Task   @relation("TaskBlocking", fields: [dependsOnTaskId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, dependsOnTaskId])
+}
+
+model TimeEntry {
+  id              String    @id @default(uuid())
+  taskId          String
+  task            Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startTime       DateTime  @default(now())
+  endTime         DateTime?
+  durationSeconds Int       @default(0)
+  notes           String?
+
+  @@index([taskId])
+  @@index([userId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String   @default("reminder") // reminder, overdue, focus
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([isRead])
+}
+
+model RecurringTask {
+  id          String    @id @default(uuid())
+  taskId      String    @unique
+  task        Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  frequency   String    // daily, weekly, monthly
+  interval    Int       @default(1)
+  nextDueDate String?   // YYYY-MM-DD
+  createdAt   DateTime  @default(now())
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskId    String?
+  task      Task?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  action    String   // created, completed, updated, deleted, focus_started, focus_paused
+  details   String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model Settings {
+  id                   String  @id @default(uuid())
+  userId               String  @unique
+  user                 User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme                String  @default("dark")
+  reminderPreferences  String  @default("{}") // JSON string
+  focusTimerDefaults   Int     @default(25) // minutes
+}
