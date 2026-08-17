@@ -310,7 +310,7 @@ export function EditTaskModal() {
 
             {/* Due Time */}
             <div>
-              <label className="block text-[11px] text-zinc-400 font-medium mb-1 flex items-center gap-1">
+              <label className="flex items-center gap-1 text-[11px] text-zinc-400 font-medium mb-1">
                 <Clock className="w-3 h-3 text-zinc-500" /> Due Time
               </label>
               <input
